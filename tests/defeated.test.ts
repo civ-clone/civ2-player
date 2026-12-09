@@ -10,8 +10,7 @@ import defeated from '../Rules/Player/defeated';
 import * as spies from 'chai-spies';
 import setUpCity from './lib/setUpCity';
 import unitDestroyed from '../Rules/Unit/destroyed';
-import cityDestroyed from '../Rules/City/destroyed';
-import captured from '../Rules/City/captured';
+import cityLost from '../Rules/City/lost';
 import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
 import Unit from '@civ-clone/core-unit/Unit';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -91,14 +90,7 @@ describe('Player.defeated', (): void => {
         undefined,
         playerRegistry
       ),
-      ...cityDestroyed(
-        cityRegistry,
-        ruleRegistry,
-        undefined,
-        undefined,
-        playerRegistry
-      ),
-      ...captured(
+      ...cityLost(
         cityRegistry,
         ruleRegistry,
         undefined,
@@ -119,6 +111,37 @@ describe('Player.defeated', (): void => {
     expect(defeatedEffect).nth(2).called.with.exactly(player, enemy);
     expect(defeatedEffect).nth(3).called.with.exactly(player, enemy);
     expect(defeatedEffect).called.exactly(3);
+  });
+
+  it('defeats the old owner, never the capturer, when a city is razed in its capture (civ-clone/web-renderer#627)', async (): Promise<void> => {
+    const ruleRegistry = new RuleRegistry(),
+      cityRegistry = new CityRegistry(),
+      playerRegistry = new PlayerRegistry(),
+      city = await setUpCity({ ruleRegistry }),
+      player = city.player(),
+      // A capturer with no city of its own, nor any unit left: losing a city would be the last of it.
+      enemy = new Player(ruleRegistry),
+      defeatedEffect = spy();
+
+    ruleRegistry.register(
+      ...cityLost(
+        cityRegistry,
+        ruleRegistry,
+        undefined,
+        undefined,
+        playerRegistry
+      ),
+      new Defeated(new Effect(defeatedEffect)),
+      // As civ1-city's shrink does to a size 1 city taken: destroyed in the capture.
+      new Captured(new Effect((captured): void => captured.destroy()))
+    );
+
+    playerRegistry.register(player, enemy);
+    cityRegistry.register(city);
+
+    city.capture(enemy);
+
+    expect(defeatedEffect).called.once.with.exactly(player, enemy);
   });
 
   describe('the human', (): void => {
@@ -157,14 +180,7 @@ describe('Player.defeated', (): void => {
           clientRegistry,
           playerRegistry
         ),
-        ...cityDestroyed(
-          cityRegistry,
-          ruleRegistry,
-          unitRegistry,
-          clientRegistry,
-          playerRegistry
-        ),
-        ...captured(
+        ...cityLost(
           cityRegistry,
           ruleRegistry,
           unitRegistry,
