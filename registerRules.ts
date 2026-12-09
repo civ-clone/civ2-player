@@ -1,6 +1,5 @@
-import cityCaptured from './Rules/City/captured';
+import cityLost from './Rules/City/lost';
 import civilWar from './Rules/CivilWar/civilWar';
-import cityDestroyed from './Rules/City/destroyed';
 import playerAction from './Rules/Player/action';
 import playerAdded from './Rules/Player/added';
 import playerDefeated from './Rules/Player/defeated';
@@ -20,7 +19,7 @@ export const register = (game: Game): void => {
   const startTiles = new StartTiles();
 
   game.rules.register(
-    ...cityCaptured(
+    ...cityLost(
       game.cities,
       game.rules,
       game.units,
@@ -28,13 +27,6 @@ export const register = (game: Game): void => {
       game.players
     ),
     ...civilWar(game),
-    ...cityDestroyed(
-      game.cities,
-      game.rules,
-      game.units,
-      game.clients,
-      game.players
-    ),
     ...playerAction(),
     ...playerAdded(game.engine),
     ...playerDefeated(
