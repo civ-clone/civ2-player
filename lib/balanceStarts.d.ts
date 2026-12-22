@@ -1,4 +1,5 @@
 import { StartSite } from './startBalance';
+import { TraitRegistry } from '@civ-clone/core-civilization/TraitRegistry';
 import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
 import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 import Player from '@civ-clone/core-player/Player';
@@ -13,10 +14,14 @@ export interface BalanceRegistries {
   playerResearchRegistry: PlayerResearchRegistry;
   ruleRegistry: RuleRegistry;
   terrainFeatureRegistry: TerrainFeatureRegistry;
+  traitRegistry?: TraitRegistry;
   randomNumberGenerator: () => number;
 }
 /** The leader's civilize attitude: 1 civilized, −1 militaristic, 0 otherwise. */
-export declare const civilizeOf: (player: Player) => number;
+export declare const civilizeOf: (
+  player: Player,
+  traitRegistry?: TraitRegistry
+) => number;
 /** A start square that is on none of the world's land masses: the balancing can't score it. */
 export declare class StartNotOnLandError extends Error {}
 /** The start's site: its land mass and what a city there would work. */
@@ -40,6 +45,7 @@ export declare const balanceStarts: (
     playerResearchRegistry,
     ruleRegistry,
     terrainFeatureRegistry,
+    traitRegistry,
     randomNumberGenerator,
   }: BalanceRegistries
 ) => void;
