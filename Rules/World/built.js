@@ -39,6 +39,7 @@ const getRules = (civilizationRegistry = CivilizationRegistry_1.instance, client
                     playerResearchRegistry,
                     ruleRegistry,
                     terrainFeatureRegistry,
+                    traitRegistry,
                     randomNumberGenerator,
                 });
             }

@@ -9,11 +9,14 @@ import {
   advanceValue,
   pickResearch,
 } from '@civ-clone/civ2-science/lib/pickResearch';
-import Civilized from '@civ-clone/base-leader-trait-militarism/Militarism/Civilized';
+import {
+  TraitRegistry,
+  instance as traitRegistryInstance,
+} from '@civ-clone/core-civilization/TraitRegistry';
+import { MilitarismScale } from '@civ-clone/core-civilization/LeaderScale';
 import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
 import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
-import Militaristic from '@civ-clone/base-leader-trait-militarism/Militarism/Militaristic';
 import Player from '@civ-clone/core-player/Player';
 import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRegistry';
 import River from '@civ-clone/base-terrain-feature-river/River';
@@ -25,6 +28,7 @@ import World from '@civ-clone/core-world/World';
 import fatCross from '@civ-clone/base-city-tiles-fat-cross/lib/fatCross';
 import isHuman from '@civ-clone/base-difficulty/lib/isHuman';
 import { levelOf } from '@civ-clone/civ2-difficulty/level';
+import { roundedPlayerPlace } from '@civ-clone/base-leader-personality/lib/playerPlace';
 import spawnUnits from '@civ-clone/base-player/lib/spawnUnits';
 
 const DEITY = 5;
@@ -35,19 +39,15 @@ export interface BalanceRegistries {
   playerResearchRegistry: PlayerResearchRegistry;
   ruleRegistry: RuleRegistry;
   terrainFeatureRegistry: TerrainFeatureRegistry;
+  traitRegistry?: TraitRegistry;
   randomNumberGenerator: () => number;
 }
 
 /** The leader's civilize attitude: 1 civilized, −1 militaristic, 0 otherwise. */
-export const civilizeOf = (player: Player): number => {
-  const traits = player.civilization().leader()?.traits() ?? [];
-
-  return traits.some((trait) => trait instanceof Civilized)
-    ? 1
-    : traits.some((trait) => trait instanceof Militaristic)
-    ? -1
-    : 0;
-};
+export const civilizeOf = (
+  player: Player,
+  traitRegistry: TraitRegistry = traitRegistryInstance
+): number => 0 - roundedPlayerPlace(traitRegistry, player, MilitarismScale);
 
 /** A start square that is on none of the world's land masses: the balancing can't score it. */
 export class StartNotOnLandError extends Error {}
@@ -98,6 +98,7 @@ export const balanceStarts = (
     playerResearchRegistry,
     ruleRegistry,
     terrainFeatureRegistry,
+    traitRegistry,
     randomNumberGenerator,
   }: BalanceRegistries
 ): void => {
@@ -141,7 +142,7 @@ export const balanceStarts = (
           numberOfAdvances: STARTING_NUMBER_OF_ADVANCES,
           level,
           value: advanceValue({
-            civilize: civilizeOf(player),
+            civilize: civilizeOf(player, traitRegistry),
             known: (index) => known.has(index),
             knownByAnyone,
           }),

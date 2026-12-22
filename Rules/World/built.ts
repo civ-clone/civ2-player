@@ -116,6 +116,7 @@ export const getRules = (
               playerResearchRegistry,
               ruleRegistry,
               terrainFeatureRegistry,
+              traitRegistry,
               randomNumberGenerator,
             });
           } catch (error) {
