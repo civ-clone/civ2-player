@@ -124,8 +124,23 @@ export const getRules = (game: Game): Rule<any, any>[] => {
       new Effect((city: City, captor: Player, loser: Player): void => {
         // The original needs a free civilization number (`civ_civil_war`, civ.cpp:7430-7437) and gives the loser a new
         //  Palace site without one; here a player can always be added, so it fails only with no civilization left.
+        const person = isHuman(loser, game.clients);
+
         if (civilWar(game, loser, city) === null) {
-          fail(city, loser);
+          // The original splits no person's empire, so it has nothing to say of one that can't split: it is as if none
+          //  had been due, and the person is asked about the Palace as ever.
+          if (!person) {
+            fail(city, loser);
+          }
+
+          return;
+        }
+
+        // Nor of one that does (`civ2-enhanced` splits them): it has a new Palace already, so there is none to pay to
+        //  save, and the ship is lost with the old one.
+        if (person) {
+          barPalaceEscape(city);
+          cancelSpaceship(loser, game.spaceships);
         }
 
         // Otherwise the loser's ship is lost unless its Palace escapes after all: civ2-city-improvement's escape rule,
