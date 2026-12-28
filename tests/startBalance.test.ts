@@ -305,7 +305,11 @@ describe('balanceStarts', (): void => {
       expect(
         unitRegistry.getByPlayer(player).map((unit) => unit.constructor)
       ).eql([Settlers, Settlers]);
-      expect(playerResearchRegistry.getByPlayer(player).complete()).length(2);
+      const playerResearch = playerResearchRegistry.getByPlayer(player);
+
+      expect(playerResearch.complete()).length(2);
+      // Neither counts as discovered in play.
+      expect(playerResearch.startingAdvances()).eql(playerResearch.complete());
     });
     expect(playerResearchRegistry.getByPlayer(players[0]).complete()).length(0);
   });

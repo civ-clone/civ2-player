@@ -153,7 +153,8 @@ export const balanceStarts = (
         return;
       }
 
-      playerResearch.addAdvance(advanceAt(picked));
+      // One of its starting advances, not one it discovered (`civ_add_advance` on turn 0 sets no `first_discoverer`).
+      playerResearch.addAdvance(advanceAt(picked), { starting: true });
     }
   });
 };
