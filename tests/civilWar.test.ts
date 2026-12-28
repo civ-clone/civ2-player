@@ -3,7 +3,11 @@ import {
   AGGRESSOR_LONG,
   hasFlag,
 } from '@civ-clone/civ2-diplomacy/lib/flags';
-import { CIVIL_WAR_RULE } from '../RuleIds';
+import {
+  CIVIL_WAR_COMPUTER_RULE,
+  CIVIL_WAR_RULE,
+  CIVIL_WAR_WEAKER_RULE,
+} from '../RuleIds';
 import { Land, Water } from '@civ-clone/core-terrain/Types';
 import { centralCity, isWeaker, rebelCitiesOf } from '../lib/civilWar';
 import { AIClient } from '@civ-clone/core-ai-client/AIClient';
@@ -314,10 +318,10 @@ describe('civil war: the rebel cities (civ_civil_war :7503-7563)', (): void => {
 });
 
 describe('civil war: the split', (): void => {
-  const war = async ({ civilizationsLeft = true } = {}) => {
+  const war = async ({ civilizationsLeft = true, human = false } = {}) => {
     const set = await setUp(),
       { city, game, gold, join, unit } = set,
-      loser = join('Reds'),
+      loser = join('Reds', human),
       captor = join('Oranges'),
       capital = city(loser, 0, 0, 4),
       near = city(loser, 2, 0, 2),
@@ -326,6 +330,13 @@ describe('civil war: the split', (): void => {
       edge = city(loser, 1, 1, 1),
       guard = unit(Warrior, loser, farther, 6, 6),
       log: string[] = [];
+
+    // As another package's rules may have it: a person's empire splits too, whoever takes its capital.
+    if (human) {
+      [CIVIL_WAR_COMPUTER_RULE, CIVIL_WAR_WEAKER_RULE].forEach((id) =>
+        game.rules.unregister(game.rules.getById(id)!)
+      );
+    }
 
     if (!civilizationsLeft) {
       game.civilizations.unregister(...game.civilizations.entries());
@@ -371,6 +382,35 @@ describe('civil war: the split', (): void => {
       ship,
     };
   };
+
+  it("splits a person's empire where the rules allow it: a new Palace, none to pay to save, and the ship lost", async (): Promise<void> => {
+    const { capital, game, log, loser, ship } = await war({ human: true });
+
+    expect(log).to.deep.equal(['civil war true true']);
+    expect(
+      game.cities
+        .getByPlayer(loser)
+        .filter((city) =>
+          game.cityImprovements
+            .getByCity(city)
+            .some((improvement) => improvement instanceof Palace)
+        )
+    ).length(1);
+    expect(palaceEscapeBarred(capital)).to.equal(true);
+    expect(ship.lost).to.equal(true);
+  });
+
+  it('leaves a person whose empire has no civilization to split into as if none were due', async (): Promise<void> => {
+    const { capital, log, ship } = await war({
+      civilizationsLeft: false,
+      human: true,
+    });
+
+    expect(log).to.deep.equal([]);
+    // They're still asked about the Palace, and the ship waits for the answer.
+    expect(palaceEscapeBarred(capital)).to.equal(false);
+    expect(ship.lost).to.equal(false);
+  });
 
   it('gives the rebels the cities, half the gold, the government, a war, and each side its Palace', async (): Promise<void> => {
     const {

@@ -35,7 +35,10 @@ under `civ2-player:` ids.
   central city (`civ_find_central_city`). The loser's spaceship is lost unless its Palace escapes after all
   (civ2-city-improvement's escape rule loses it). If no
   civilization is left for the rebels, the loser keeps everything, loses its ship, has no Palace escape
-  (civ2-city-improvement's `barPalaceEscape`) and its most central city starts building a Palace.
+  (civ2-city-improvement's `barPalaceEscape`) and its most central city starts building a Palace. The original never
+  splits a person's empire; where another package's rules do (`civ2-enhanced`), the person isn't asked to pay to save
+  the old Palace, having a new one, and the spaceship is lost. With no civilization left for the rebels, it is as if no
+  civil war had been due.
 
 Not here yet (civil war): Civilization II's seven civilization numbers. The original splits a civilization only into a
 free number, one with no cities and no military units (a living one with only Settlers included, which the rebels

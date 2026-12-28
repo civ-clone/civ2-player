@@ -66,8 +66,20 @@ const getRules = (game) => {
         new Captured_1.default(RuleIds_1.CIVIL_WAR_RULE, new Priority_1.default(exports.civilWarPriority), new Criterion_1.default((city, captor, loser) => (0, civilWar_2.breaksOut)(city, captor, loser, game.rules)), new Effect_1.default((city, captor, loser) => {
             // The original needs a free civilization number (`civ_civil_war`, civ.cpp:7430-7437) and gives the loser a new
             //  Palace site without one; here a player can always be added, so it fails only with no civilization left.
+            const person = (0, isHuman_1.default)(loser, game.clients);
             if ((0, civilWar_2.default)(game, loser, city) === null) {
-                fail(city, loser);
+                // The original splits no person's empire, so it has nothing to say of one that can't split: it is as if none
+                //  had been due, and the person is asked about the Palace as ever.
+                if (!person) {
+                    fail(city, loser);
+                }
+                return;
+            }
+            // Nor of one that does (`civ2-enhanced` splits them): it has a new Palace already, so there is none to pay to
+            //  save, and the ship is lost with the old one.
+            if (person) {
+                (0, capital_1.barPalaceEscape)(city);
+                (0, cancelSpaceship_1.default)(loser, game.spaceships);
             }
             // Otherwise the loser's ship is lost unless its Palace escapes after all: civ2-city-improvement's escape rule,
             //  run next with what the war left it, loses it (`city_capture_aftermath_palace_escape` with no `city4`).
