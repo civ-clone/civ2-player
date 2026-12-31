@@ -1,8 +1,3 @@
-import { PlayerRegistry } from '@civ-clone/core-player/PlayerRegistry';
-import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldRegistry';
-import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
-export declare const getRules: (
-  playerRegistry?: PlayerRegistry,
-  playerWorldRegistry?: PlayerWorldRegistry
-) => Removed[];
+import tileImprovementRemoved from '@civ-clone/base-player/lib/rules/tileImprovementRemoved';
+export declare const getRules: ReturnType<typeof tileImprovementRemoved>;
 export default getRules;

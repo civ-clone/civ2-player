@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/civ2-player",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Civilization II's player lifecycle: joining, being seated with one Settlers, the start balancing, taking turns, seeing tiles and being defeated, on base-player.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/civ2-player.git",
@@ -59,7 +59,7 @@
     "@civ-clone/base-game-end": "^0.1.1",
     "@civ-clone/base-leader-personality": "^0.1.4",
     "@civ-clone/base-leader-trait-militarism": "^0.1.2",
-    "@civ-clone/base-player": "^0.1.2",
+    "@civ-clone/base-player": "^0.1.5",
     "@civ-clone/base-player-action-end-turn": "^0.1.0",
     "@civ-clone/base-spaceship": "^0.1.0",
     "@civ-clone/base-terrain-feature-river": "^0.1.0",

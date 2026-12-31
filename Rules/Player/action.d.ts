@@ -1,3 +1,3 @@
-import Action from '@civ-clone/core-player/Rules/Action';
-export declare const getRules: () => Action[];
+import playerAction from '@civ-clone/base-player/lib/rules/playerAction';
+export declare const getRules: ReturnType<typeof playerAction>;
 export default getRules;
