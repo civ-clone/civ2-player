@@ -1,4 +1,3 @@
-import { Engine } from '@civ-clone/core-engine/Engine';
-import VisibilityChanged from '@civ-clone/core-player-world/Rules/Player/VisibilityChanged';
-export declare const getRules: (engine?: Engine) => VisibilityChanged[];
+import visibilityChanged from '@civ-clone/base-player/lib/rules/visibilityChanged';
+export declare const getRules: ReturnType<typeof visibilityChanged>;
 export default getRules;

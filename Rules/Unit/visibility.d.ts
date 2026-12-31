@@ -1,6 +1,3 @@
-import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldRegistry';
-import Visibility from '@civ-clone/core-unit/Rules/Visibility';
-export declare const getRules: (
-  playerWorldRegistry?: PlayerWorldRegistry
-) => Visibility[];
+import unitVisibility from '@civ-clone/base-player/lib/rules/unitVisibility';
+export declare const getRules: ReturnType<typeof unitVisibility>;
 export default getRules;

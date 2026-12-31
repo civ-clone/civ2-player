@@ -1,10 +1,3 @@
-import { CityRegistry } from '@civ-clone/core-city/CityRegistry';
-import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
-import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
-import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
-export declare const getRules: (
-  ruleRegistry?: RuleRegistry,
-  cityRegistry?: CityRegistry,
-  unitRegistry?: UnitRegistry
-) => TurnStart[];
+import playerTurnStart from '@civ-clone/base-player/lib/rules/playerTurnStart';
+export declare const getRules: ReturnType<typeof playerTurnStart>;
 export default getRules;

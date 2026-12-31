@@ -1,12 +1,10 @@
 import { Game, defaultGame } from '@civ-clone/core-game';
-import playerTurnEnd from './Events/Player/turn-end';
-import playerTurnStart from './Events/Player/turn-start';
+import playerTurnEvents from '@civ-clone/base-player/lib/playerEvents';
 import turnStart from './Events/Turn/start';
 
 export const registerEvents = (game: Game): void =>
   [
-    ...playerTurnEnd(game.currentPlayers, game.rules, game.engine),
-    ...playerTurnStart(game.clients, game.engine, game.rules),
+    ...playerTurnEvents(game),
     ...turnStart(game.players, game.currentPlayers, game.engine),
   ].forEach(([event, handler]) => game.engine.on(event, handler));
 

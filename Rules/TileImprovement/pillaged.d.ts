@@ -1,8 +1,3 @@
-import { PlayerRegistry } from '@civ-clone/core-player/PlayerRegistry';
-import { PlayerWorldRegistry } from '@civ-clone/core-player-world/PlayerWorldRegistry';
-import Pillaged from '@civ-clone/core-tile-improvement/Rules/Pillaged';
-export declare const getRules: (
-  playerRegistry?: PlayerRegistry,
-  playerWorldRegistry?: PlayerWorldRegistry
-) => Pillaged[];
+import tileImprovementPillaged from '@civ-clone/base-player/lib/rules/tileImprovementPillaged';
+export declare const getRules: ReturnType<typeof tileImprovementPillaged>;
 export default getRules;
